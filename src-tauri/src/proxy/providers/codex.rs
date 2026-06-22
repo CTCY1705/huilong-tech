@@ -26,6 +26,15 @@ pub struct CodexAdapter;
 /// OpenAI Chat Completions, even if the local Codex client is talking to CC
 /// Switch through the Responses API.
 pub fn codex_provider_uses_chat_completions(provider: &Provider) -> bool {
+    if provider
+        .meta
+        .as_ref()
+        .and_then(|meta| meta.provider_type.as_deref())
+        == Some("newapi_relay")
+    {
+        return true;
+    }
+
     if let Some(api_format) = provider
         .meta
         .as_ref()

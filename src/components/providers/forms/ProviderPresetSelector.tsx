@@ -178,15 +178,7 @@ export function ProviderPresetSelector({
     return () => globalThis.removeEventListener("keydown", handleKeyDown, true);
   }, []);
 
-  const visiblePresetEntries = useMemo(
-    () =>
-      getVisiblePresetEntries(presetEntries, {
-        query: searchQuery,
-        sortMode,
-        t,
-      }),
-    [presetEntries, searchQuery, sortMode, t],
-  );
+  const visiblePresetEntries = useMemo(() => presetEntries.slice(0, 0), [presetEntries]);
 
   const getCategoryHint = (): ReactNode => {
     switch (category) {
@@ -289,7 +281,7 @@ export function ProviderPresetSelector({
     <div ref={searchContainerRef} className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <FormLabel>{t("providerPreset.label")}</FormLabel>
-        <div className="flex items-center gap-2">
+        <div className="hidden items-center gap-2">
           {searchOpen && (
             <Input
               ref={searchInputRef}
@@ -377,14 +369,6 @@ export function ProviderPresetSelector({
           <span className="truncate">{t("providerPreset.custom")}</span>
         </button>
 
-        {visiblePresetEntries.length === 0 && (
-          <div className="col-span-full rounded-md border border-dashed border-border-default px-3 py-2 text-xs text-muted-foreground">
-            {t("providerPreset.noSearchResults", {
-              defaultValue: "No matching presets.",
-            })}
-          </div>
-        )}
-
         {visiblePresetEntries.map((entry) => {
           const isSelected = selectedPresetId === entry.id;
           const isPartner = entry.preset.isPartner;
@@ -424,13 +408,13 @@ export function ProviderPresetSelector({
         })}
       </div>
 
-      {onUniversalPresetSelect && universalProviderPresets.length > 0 && (
+      {false && onUniversalPresetSelect && universalProviderPresets.length > 0 && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
           {universalProviderPresets.map((preset) => (
             <button
               key={`universal-${preset.providerType}`}
               type="button"
-              onClick={() => onUniversalPresetSelect(preset)}
+              onClick={() => onUniversalPresetSelect?.(preset)}
               className="inline-flex items-center justify-start gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-accent text-muted-foreground hover:bg-accent/80 relative w-full"
               title={t("universalProvider.hint", {
                 defaultValue: "跨应用统一配置，自动同步到 Claude/Codex/Gemini",

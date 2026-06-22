@@ -920,6 +920,18 @@ impl ProxyService {
                     if let Ok(Some(mut provider)) =
                         self.db.get_provider_by_id(&provider_id, "codex")
                     {
+                        if provider
+                            .meta
+                            .as_ref()
+                            .and_then(|meta| meta.provider_type.as_deref())
+                            == Some("newapi_relay")
+                        {
+                            log::info!(
+                                "跳过 Codex Token 回灌：当前 provider 是中转站账号 (provider: {provider_id})"
+                            );
+                            return Ok(());
+                        }
+
                         if let Some(token) = live_config
                             .get("auth")
                             .and_then(|v| v.get("OPENAI_API_KEY"))

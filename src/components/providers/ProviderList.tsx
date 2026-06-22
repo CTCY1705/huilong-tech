@@ -32,6 +32,7 @@ import {
 import { useStreamCheck } from "@/hooks/useStreamCheck";
 import { ProviderCard } from "@/components/providers/ProviderCard";
 import { ProviderEmptyState } from "@/components/providers/ProviderEmptyState";
+import { CodexRelayModelSelector } from "@/components/providers/CodexRelayModelSelector";
 import {
   useAutoFailoverEnabled,
   useFailoverQueue,
@@ -355,6 +356,17 @@ export function ProviderList({
           />
         ))}
       </div>
+    );
+  }
+
+  if (appId === "codex") {
+    return (
+      <CodexRelayModelSelector
+        providers={providers}
+        currentProviderId={currentProviderId}
+        onCreate={onCreate}
+        isLoading={isLoading}
+      />
     );
   }
 

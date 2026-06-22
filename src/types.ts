@@ -219,6 +219,19 @@ export interface ProviderMeta {
   customUserAgent?: string;
   // 供应商类型（用于识别 Copilot 等特殊供应商）
   providerType?: string;
+  // New API 中转站用户 ID，用于请求时注入 New-Api-User
+  relayUserId?: string;
+  // New API 中转站登录地址，仅用于展示和用量查询
+  relayBaseUrl?: string;
+  // New API 中转站账号信息，仅用于展示余额/账号
+  relayAccount?: {
+    userId?: string | null;
+    username?: string | null;
+    group?: string | null;
+    quota?: number | null;
+    usedQuota?: number | null;
+    remaining?: number | null;
+  };
   // GitHub Copilot 关联账号 ID（旧字段，保留兼容读取）
   githubAccountId?: string;
 }

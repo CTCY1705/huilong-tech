@@ -466,6 +466,15 @@ pub struct ProviderMeta {
     /// - "github_copilot": GitHub Copilot 供应商
     #[serde(rename = "providerType", skip_serializing_if = "Option::is_none")]
     pub provider_type: Option<String>,
+    /// New API 中转站用户 ID，用于注入 New-Api-User 请求头。
+    #[serde(rename = "relayUserId", skip_serializing_if = "Option::is_none")]
+    pub relay_user_id: Option<String>,
+    /// New API 中转站地址，仅用于元数据展示和用量脚本。
+    #[serde(rename = "relayBaseUrl", skip_serializing_if = "Option::is_none")]
+    pub relay_base_url: Option<String>,
+    /// New API 中转站账号信息，仅用于前端展示余额/账号。
+    #[serde(rename = "relayAccount", skip_serializing_if = "Option::is_none")]
+    pub relay_account: Option<Value>,
     /// GitHub Copilot 关联账号 ID（仅 github_copilot 供应商使用）
     /// 用于多账号支持，关联到特定的 GitHub 账号
     #[serde(rename = "githubAccountId", skip_serializing_if = "Option::is_none")]

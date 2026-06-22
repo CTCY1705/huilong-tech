@@ -1255,10 +1255,17 @@ impl ProviderService {
             return Ok(true);
         }
 
-        // For other apps: Check if sync is needed (if this is current provider, or no current provider)
+        // For other apps: Check if sync is needed. Most add flows only create a
+        // saved provider; the Codex relay login flow is different because the
+        // user just authenticated the account and expects Codex to use it now.
         let current = state.db.get_current_provider(app_type.as_str())?;
-        if current.is_none() {
-            // No current provider, set as current and sync
+        let is_codex_relay_provider = matches!(app_type, AppType::Codex)
+            && provider
+                .meta
+                .as_ref()
+                .and_then(|meta| meta.provider_type.as_deref())
+                == Some("newapi_relay");
+        if current.is_none() || (add_to_live && is_codex_relay_provider) {
             state
                 .db
                 .set_current_provider(app_type.as_str(), &provider.id)?;

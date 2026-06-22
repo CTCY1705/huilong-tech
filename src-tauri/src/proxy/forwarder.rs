@@ -1523,10 +1523,35 @@ impl RequestForwarder {
             Vec::new()
         };
 
+        if matches!(app_type, AppType::Codex)
+            && provider
+                .meta
+                .as_ref()
+                .and_then(|meta| meta.provider_type.as_deref())
+                == Some("newapi_relay")
+            && auth_headers.is_empty()
+        {
+            return Err(ProxyError::AuthError(
+                "中转站 API Key 缺失或无效，请在 CC Switch 的中转站模型选择页点击“重新登录/刷新 Key”"
+                    .to_string(),
+            ));
+        }
         // 注入 Codex OAuth 的 ChatGPT-Account-Id header（如果有 account_id）
         if let Some(ref account_id) = codex_oauth_account_id {
             if let Ok(hv) = http::HeaderValue::from_str(account_id) {
                 auth_headers.push((http::HeaderName::from_static("chatgpt-account-id"), hv));
+            }
+        }
+
+        if let Some(relay_user_id) = provider
+            .meta
+            .as_ref()
+            .and_then(|meta| meta.relay_user_id.as_deref())
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+        {
+            if let Ok(hv) = http::HeaderValue::from_str(relay_user_id) {
+                auth_headers.push((http::HeaderName::from_static("new-api-user"), hv));
             }
         }
 
@@ -1691,6 +1716,10 @@ impl RequestForwarder {
                     | "traceparent"
                     | "tracestate"
             ) {
+                continue;
+            }
+
+            if key_str.eq_ignore_ascii_case("new-api-user") {
                 continue;
             }
 

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import { codexProviderPresets } from "@/config/codexProviderPresets";
 import { geminiProviderPresets } from "@/config/geminiProviderPresets";
 import { claudeDesktopProviderPresets } from "@/config/claudeDesktopProviderPresets";
 import { extractCodexBaseUrl } from "@/utils/providerConfigUtils";
+import { CodexRelayLoginPanel } from "@/components/providers/forms/CodexRelayLoginPanel";
 import type { OpenClawSuggestedDefaults } from "@/config/openclawProviderPresets";
 import type { UniversalProviderPreset } from "@/config/universalProviderPresets";
 
@@ -30,6 +31,7 @@ interface AddProviderDialogProps {
     provider: Omit<Provider, "id"> & {
       providerKey?: string;
       suggestedDefaults?: OpenClawSuggestedDefaults;
+      addToLive?: boolean;
       ensureClaudeDesktopOfficialSeed?: boolean;
     },
   ) => Promise<void> | void;
@@ -47,7 +49,8 @@ export function AddProviderDialog({
     appId !== "opencode" &&
     appId !== "openclaw" &&
     appId !== "hermes" &&
-    appId !== "claude-desktop";
+    appId !== "claude-desktop" &&
+    appId !== "codex";
   const [activeTab, setActiveTab] = useState<"app-specific" | "universal">(
     "app-specific",
   );
@@ -55,6 +58,13 @@ export function AddProviderDialog({
   const [selectedUniversalPreset, setSelectedUniversalPreset] =
     useState<UniversalProviderPreset | null>(null);
   const [isFormSubmitting, setIsFormSubmitting] = useState(false);
+  const [showCodexCustomConfig, setShowCodexCustomConfig] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setShowCodexCustomConfig(false);
+    }
+  }, [open, appId]);
 
   const handleUniversalProviderSave = useCallback(
     async (provider: UniversalProvider) => {
@@ -99,6 +109,7 @@ export function AddProviderDialog({
       const providerData: Omit<Provider, "id"> & {
         providerKey?: string;
         suggestedDefaults?: OpenClawSuggestedDefaults;
+        addToLive?: boolean;
         ensureClaudeDesktopOfficialSeed?: boolean;
       } = {
         name: values.name.trim(),
@@ -277,6 +288,8 @@ export function AddProviderDialog({
     [appId, onSubmit, onOpenChange],
   );
 
+  const useCodexRelayLogin = !showCodexCustomConfig;
+
   const footer =
     !showUniversalTab || activeTab === "app-specific" ? (
       <>
@@ -321,9 +334,16 @@ export function AddProviderDialog({
       isOpen={open}
       title={t("provider.addNewProvider")}
       onClose={() => onOpenChange(false)}
-      footer={footer}
+      footer={useCodexRelayLogin ? undefined : footer}
     >
-      {showUniversalTab ? (
+      {useCodexRelayLogin ? (
+        <CodexRelayLoginPanel
+          appId={appId}
+          onSubmit={onSubmit}
+          onClose={() => onOpenChange(false)}
+          onCustomConfig={() => setShowCodexCustomConfig(true)}
+        />
+      ) : showUniversalTab ? (
         <Tabs
           value={activeTab}
           onValueChange={(v) => setActiveTab(v as "app-specific" | "universal")}
